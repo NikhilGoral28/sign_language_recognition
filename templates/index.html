@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGN LANGUAGE TRANSLATOR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #5d7084;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #00ffc8;
+        }
+        video, img {
+            border: 3px solid #00ffc8;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        #sentence {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #fff;
+        }
+        button {
+            margin-top: 20px;
+            font-size: 18px;
+            background: #00ffc8;
+            color: #101820;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #00d4a0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Sign Language Translator</h1>
+
+    <!-- Video feed placeholder -->
+    <img id="videoFeed" width="640" height="480" style="display: none;" />
+
+    <!-- Start camera button -->
+    <div>
+        <button onclick="startCamera()">Start Camera</button>
+    </div>
+
+    <div id="sentence">Recognizing signs... Please wait.</div>
+
+    <div>
+        <button onclick="speakSentence()">Speak</button>
+        <button onclick="resetSentence()">Reset Sentence</button>
+    </div>
+
+    <script>
+        function startCamera() {
+            const img = document.getElementById("videoFeed");
+            img.src = "/video_feed/"; // Start the video stream
+            img.style.display = "block"; // Show the video feed
+
+        
+        }
+
+        function resetSentence() {
+            fetch('/reset/')
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('sentence').innerText = "Sentence reset. Start signing!";
+                    } else {
+                        document.getElementById('sentence').innerText = "Error resetting sentence.";
+                    }
+                });
+        }
+
+        function speakSentence() {
+            fetch('/speak/')
+                .then(response => {
+                    console.log("Speech completed");
+                })
+                .catch(error => {
+                    console.error("Speech error:", error);
+                });
+        }
+
+        // Update sentence every second
+        setInterval(() => {
+            fetch('/static/sentence.txt')
+                .then(response => response.text())
+                .then(text => {
+                    document.getElementById('sentence').innerText = text || "Recognizing sign...";
+                });
+        }, 1000);
+    </script>
+</body>
+</html>
